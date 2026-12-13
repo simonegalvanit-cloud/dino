@@ -165,7 +165,7 @@ kbd{display:inline-block;background:#fff;border:2px solid var(--k);border-bottom
       <div><b>Morso</b> o tocca lo schermo: mordi, rompi, mangia</div>
       <div><b>Salta</b>, <b>Costruisci</b>, <b>Dino</b>, <b>Mappa</b>: pulsanti a destra</div>
     </div>
-    <div class="tip">Consiglio: gira il telefono in orizzontale per vedere di più.</div>
+    <div class="tip">DinoLego si gioca con il telefono in orizzontale.</div>
     <div class="goal">
       Esplora montagne, fiumi, laghi, cime innevate, un deserto e un vulcano, e visita 5 città: <b>Mattonia, Dunaria, Gelopoli, Porto Laguna</b> e <b>Castelmattone</b>.<br>
       Raccogli <b>legno, pietra, sabbia, ferro, ghiaccio e cristallo</b>, e costruisci un rifugio, muri, ponti, torri, fattorie e case.<br>
@@ -198,6 +198,12 @@ kbd{display:inline-block;background:#fff;border:2px solid var(--k);border-bottom
   <div class="blist" id="mapBosses"></div>
 </div></div>
 
+<style>
+#rotate{z-index:20;background:rgba(10,40,80,.92);text-align:center;color:#fff}
+#rotate .ph{width:70px;height:120px;border:6px solid #fff;border-radius:14px;margin:0 auto 18px;animation:turn 2s ease-in-out infinite}
+@keyframes turn{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+</style>
+<div id="rotate" class="overlay hidden"><div><div class="ph"></div><h2 style="font-size:28px;margin:0">Gira il telefono</h2><p style="font-weight:800;margin:6px 0 0">DinoLego si gioca in orizzontale.</p></div></div>
 <div id="deadMsg" class="overlay hidden" style="background:rgba(120,0,0,.45)">
   <div style="text-align:center"><h1 style="font-size:48px;margin:0;color:#fff;-webkit-text-stroke:2px #1b1b1b">Sei stato sbranato!</h1><div style="color:#fff;font-weight:800;font-size:18px">Si torna al rifugio…</div></div>
 </div>
@@ -1342,15 +1348,24 @@ function moveJoy(e) {
 if (TOUCH) JZ.classList.remove('hidden');
 $('mini').onclick = () => openMap();
 document.addEventListener('visibilitychange', () => { if (document.hidden && started) save(); for (const k in keys) keys[k] = false; });
-$('bBite').onclick = () => attack();
-$('bJump').onclick = () => jump();
+// action buttons react on pointerdown, so they work with a second finger while the joystick is held
+let biteHeld = false;
+function press(id, fn, hold) {
+  const el = $(id);
+  el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); try { el.setPointerCapture(e.pointerId); } catch (er) {} if (hold) biteHeld = true; fn(); });
+  const up = () => { if (hold) biteHeld = false; };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+  el.addEventListener('click', e => { if (e.detail === 0) fn(); });
+}
+press('bBite', () => attack(), true);
+press('bJump', () => jump());
 $('bBuild').onclick = () => buildMode ? exitBuild() : openBuild();
 $('bShop').onclick = () => openShop();
 $('bMap').onclick = () => openMap();
-$('bTalk').onclick = () => talk();
-$('bPlace').onclick = () => placeBuild();
-$('bRot').onclick = () => rotateBuild();
-$('bCol').onclick = () => colorBuild();
+press('bTalk', () => talk());
+press('bPlace', () => placeBuild());
+press('bRot', () => rotateBuild());
+press('bCol', () => colorBuild());
 $('bCancel').onclick = () => exitBuild();
 
 /* ================= actions ================= */
@@ -1677,6 +1692,7 @@ function update(dt, t) {
   if (G.hunger <= 0 && !P.dead) { P.hp -= dt * 2; if (P.hp <= 0) hurtPlayer(0); else warn('Stai morendo di fame! Mangia qualcosa.'); }
   // player input
   P.cd = Math.max(0, P.cd - dt);
+  if (biteHeld && !buildMode && P.cd <= 0) attack();
   let ix_ = joy.x, iy = joy.y;
   if (keys.w || keys.arrowup) iy += 1; if (keys.s || keys.arrowdown) iy -= 1;
   if (keys.a || keys.arrowleft) ix_ -= 1; if (keys.d || keys.arrowright) ix_ += 1;
@@ -1926,12 +1942,14 @@ const snow = (() => { const n = 1400, p = new Float32Array(n * 3); for (let i = 
 
 /* ================= loop ================= */
 const clock = new THREE.Clock();
-let miniT = 0, ready = false;
+let miniT = 0, ready = false, rotShown = false;
 function loop() {
   requestAnimationFrame(loop);
   const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
   if (!ready) return;
-  if (started && !paused) {
+  const portrait = TOUCH && started && innerHeight > innerWidth;
+  if (portrait !== rotShown) { rotShown = portrait; $('rotate').classList.toggle('hidden', !portrait); if (portrait) { for (const k in keys) keys[k] = false; biteHeld = false; } }
+  if (started && !paused && !rotShown) {
     update(dt, t);
     miniT -= dt; if (miniT <= 0) { miniT = .12; drawMini(); }
   } else if (!started) {
@@ -1966,7 +1984,15 @@ loop();
   $('play').disabled = false;
 })().catch(err => { $('loadtxt').textContent = 'Qualcosa è andato storto durante la costruzione dell\'isola: ' + err.message; console.error(err); });
 
-$('play').onclick = () => { $('start').classList.add('hidden'); $('hud').classList.remove('hidden'); started = true; clock.getDelta(); camYaw = P.yaw + Math.PI; camera.position.set(P.pos.x, P.pos.y + 8, P.pos.z + 14); log(TOUCH ? 'Esplora, mangia per crescere e costruisci!' : 'Esplora, mangia per crescere e costruisci. Premi M per la mappa!'); };
+function goLandscape() {
+  if (!TOUCH) return;
+  try {
+    const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen;
+    const lock = () => { try { const p = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
+    if (rq && !document.fullscreenElement) { const p = rq.call(el, { navigationUI:'hide' }); if (p && p.then) p.then(lock, lock); else lock(); } else lock();
+  } catch (e) {}
+}
+$('play').onclick = () => { goLandscape(); $('start').classList.add('hidden'); $('hud').classList.remove('hidden'); started = true; clock.getDelta(); camYaw = P.yaw + Math.PI; camera.position.set(P.pos.x, P.pos.y + 8, P.pos.z + 14); log(TOUCH ? 'Esplora, mangia per crescere e costruisci!' : 'Esplora, mangia per crescere e costruisci. Premi M per la mappa!'); };
 $('reset').onclick = () => {
   if ($('reset').dataset.sure !== '1') { $('reset').dataset.sure = '1'; $('reset').textContent = 'Tocca di nuovo per cancellare'; return; }
   try { localStorage.removeItem(KEY); localStorage.removeItem('brick-dino-island-v1'); } catch (e) {}

@@ -3,7 +3,7 @@
   "short_name": "DinoLego",
   "start_url": "./",
   "display": "fullscreen",
-  "orientation": "any",
+  "orientation": "landscape",
   "background_color": "#9fd8ff",
   "theme_color": "#ffd21f",
   "lang": "it",
