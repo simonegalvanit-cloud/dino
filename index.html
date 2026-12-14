@@ -67,6 +67,33 @@ button{font:inherit;cursor:pointer}
 .float{position:fixed;left:0;top:0;font-family:'Lilita One',sans-serif;font-size:20px;color:#fff;-webkit-text-stroke:1.5px #1b1b1b;pointer-events:none;z-index:6;white-space:nowrap}
 .bubble{position:fixed;left:0;top:0;background:#fff;border:2px solid var(--k);border-radius:10px;padding:2px 8px;font-weight:800;font-size:13px;pointer-events:none;z-index:6;white-space:nowrap}
 #hurt{position:fixed;inset:0;pointer-events:none;z-index:4}
+#buildbar{position:absolute;left:calc(var(--sl) + 8px);right:calc(var(--sr) + 8px);top:calc(var(--st) + 6px);pointer-events:auto;display:none;gap:5px}
+.building #buildbar{display:grid}
+.building #tl,.building #tr,.building #bosses,.building #prompt,.building #bJump,.building #bTalk{display:none!important}
+#act .bmode{display:none}
+.building #act .bmode{display:block}
+.building #act .bmode.hidden{display:none}
+#bRot{right:100px;bottom:4px;width:68px;height:68px;font-size:15px}
+#bCol{right:10px;bottom:100px;width:68px;height:68px;font-size:14px}
+.building #bBite{background:#2f9e44;font-size:18px}
+.bb-top{display:flex;gap:6px;align-items:flex-start}
+.bb-items{flex:1;display:flex;gap:6px;overflow-x:auto;padding:2px 2px 7px;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.bb-items::-webkit-scrollbar{display:none}
+.bb-items button{flex:none;width:96px;min-height:70px;background:#fff;border:3px solid var(--k);border-radius:10px;box-shadow:0 3px 0 rgba(0,0,0,.3);font:800 11px/1.1 Nunito,sans-serif;padding:5px;display:grid;gap:4px;align-content:start;text-align:left;color:var(--k);touch-action:pan-x;-webkit-tap-highlight-color:transparent}
+.bb-items button b{font:400 14px/1.05 'Lilita One',sans-serif}
+.bb-items button .c{display:flex;gap:3px;flex-wrap:wrap}
+.bb-items button .c span{display:flex;align-items:center;gap:2px}
+.bb-items button .c span.no{color:#c00}
+.bb-items button.sel{background:var(--y);transform:translateY(-2px);box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.bb-items button.home{background:#ffe3e3}.bb-items button.home.sel{background:var(--y)}
+.bb-items button.off b{opacity:.5}
+#bbExit{flex:none;min-height:70px}
+.bb-info{background:rgba(27,27,27,.86);color:#fff;font-weight:800;font-size:13px;border-radius:8px;padding:3px 10px;justify-self:start;max-width:min(640px,100%)}
+#tbar{position:absolute;left:50%;top:calc(var(--st) + 8px);transform:translateX(-50%);width:min(320px,34vw);background:rgba(27,27,27,.86);border:3px solid var(--k);border-radius:10px;padding:3px 8px 5px;color:#fff;font:400 14px/1.1 'Lilita One',sans-serif;text-align:center}
+#tbar .bar{height:12px;margin-top:3px}#tbar .bar i{background:linear-gradient(#ff5a5a,#b3001b)}
+.building #tbar{display:none!important}
+#bAudio{position:absolute;right:calc(100% + 6px);top:0;width:44px;height:44px;border-radius:50%;padding:0;font-size:20px;pointer-events:auto}
+#bosses em,.blist em{font-style:normal;color:#fff;background:#b3001b;border-radius:4px;padding:0 4px;font-size:10px}
 #joyzone{position:fixed;left:0;bottom:0;width:48vw;height:64vh;z-index:6;touch-action:none}
 #joy{position:absolute;left:calc(var(--sl) + 26px);bottom:calc(var(--sb) + 26px);width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.2);border:3px solid rgba(27,27,27,.4);pointer-events:none}
 #joy.on{background:rgba(255,255,255,.35);border-color:rgba(27,27,27,.7)}
@@ -84,7 +111,9 @@ button{font:inherit;cursor:pointer}
     </div>
     <div id="res"></div>
   </div>
+  <div id="tbar" class="hidden"><div id="tname"></div><div class="bar"><i></i></div></div>
   <div id="tr">
+    <button class="btn wht" id="bAudio" aria-label="Audio">♪</button>
     <canvas id="mini" width="150" height="150"></canvas>
     <div id="loc" class="panel">Il tuo rifugio</div>
     <div class="side" id="sideMain">
@@ -92,18 +121,18 @@ button{font:inherit;cursor:pointer}
       <button class="btn blue pill" id="bShop">Dino</button>
       <button class="btn grn pill" id="bMap">Mappa</button>
     </div>
-    <div class="side hidden" id="bbtns">
-      <button class="btn grn pill" id="bPlace">Piazza</button>
-      <button class="btn wht pill" id="bRot">Ruota</button>
-      <button class="btn yel pill" id="bCol">Colore</button>
-      <button class="btn pill" id="bCancel">Fine</button>
-    </div>
   </div>
   <div id="bosses"></div>
   <div id="log"></div>
   <div id="prompt" class="panel hidden"></div>
+  <div id="buildbar">
+    <div class="bb-top"><div id="bbItems" class="bb-items"></div><button class="btn" id="bbExit">Esci</button></div>
+    <div id="bbInfo" class="bb-info"></div>
+  </div>
   <div id="act">
     <button class="btn wht hidden" id="bTalk">Parla</button>
+    <button class="btn wht bmode" id="bRot">Ruota</button>
+    <button class="btn yel bmode" id="bCol">Colore</button>
     <button class="btn wht" id="bJump">Salta</button>
     <button class="btn" id="bBite">Morso</button>
   </div>
@@ -170,7 +199,7 @@ kbd{display:inline-block;background:#fff;border:2px solid var(--k);border-bottom
       Esplora montagne, fiumi, laghi, cime innevate, un deserto e un vulcano, e visita 5 città: <b>Mattonia, Dunaria, Gelopoli, Porto Laguna</b> e <b>Castelmattone</b>.<br>
       Raccogli <b>legno, pietra, sabbia, ferro, ghiaccio e cristallo</b>, e costruisci un rifugio, muri, ponti, torri, fattorie e case.<br>
       <b>Mangia</b> bacche, mele, pesci e altro per crescere. Ogni livello ti rende più grande del 12%, quindi cresci in fretta. Quando sei abbastanza grande, puoi distruggere gli edifici.<br>
-      Le monete si ottengono battendo i 6 giganti: <b>T. rex, Spinosauro, Rex Spinato, Rex Brace, Rex Corallo</b> e <b>Rex Tempesta</b>, oltre agli <b>pterodattili</b> che scendono in picchiata dal cielo. Spendile per nuovi dino.
+      Di giorno e di notte, con sole, pioggia, temporali e neve. Di notte i giganti sono più forti!<br>Le monete si ottengono battendo i 6 giganti: <b>T. rex, Spinosauro, Rex Spinato, Rex Brace, Rex Corallo</b> e <b>Rex Tempesta</b>, oltre agli <b>pterodattili</b> che scendono in picchiata dal cielo. E se ti senti forte, sfida i 3 terribili <b>Titani</b>: <b>Re Mattone, Artiglio</b> e il <b>Titanosauro</b>. Spendi le monete per nuovi dino, anche lo <b>Pterodattilo</b> che vola!
     </div>
   </div>
 </div>
@@ -304,7 +333,8 @@ const DINOS = {
   trike:{ name:'Triceratopo', kind:'quad', scale:.95, hp:200, dmg:26, speed:7, cost:100, body:0x7b63c6, belly:0xd7cdf2, accent:0xf2b632, eye:0x1b1b1b, extra:'trike' },
   stego:{ name:'Stegosauro', kind:'quad', scale:1, hp:240, dmg:30, speed:6.6, cost:180, body:0x3f8f91, belly:0xc9e6e2, accent:0xe8603a, eye:0x1b1b1b, extra:'stego' },
   ankylo:{ name:'Anchilosauro', kind:'quad', scale:1, hp:320, dmg:34, speed:6.1, cost:280, body:0x8a6d4a, belly:0xd9c7a5, accent:0xf3ead2, eye:0x1b1b1b, extra:'ankylo' },
-  littlerex:{ name:'Piccolo Rex', kind:'thero', scale:1.2, hp:260, dmg:46, speed:8.6, cost:420, body:0x2f5fb3, belly:0xbcd0f0, accent:0xffd21f, eye:0xffffff, bigHead:true }
+  littlerex:{ name:'Piccolo Rex', kind:'thero', scale:1.2, hp:260, dmg:46, speed:8.6, cost:420, body:0x2f5fb3, belly:0xbcd0f0, accent:0xffd21f, eye:0xffffff, bigHead:true },
+  ptero:{ name:'Pterodattilo', kind:'ptero', fly:true, scale:1, hp:150, dmg:20, speed:10, cost:300, body:0x9c7a54, belly:0xe8c36a, accent:0xe3242b, eye:0x1b1b1b }
 };
 const BOSSES = [
   { id:'trex', name:'T. rex', kind:'thero', scale:2.6, hp:220, dmg:13, speed:5.4, reward:20, body:0x6f7d3a, belly:0xd1c08f, accent:0x495224, eye:0xff9a1f, bigHead:true, lair:[140, 200] },
@@ -312,7 +342,10 @@ const BOSSES = [
   { id:'thorn', name:'Rex Spinato', kind:'thero', scale:2.5, hp:280, dmg:15, speed:7, reward:35, body:0x2a9a86, belly:0xc4efe4, accent:0x9ff5ff, eye:0xff3df0, spikes:true, lair:[-140, -510] },
   { id:'ember', name:'Rex Brace', kind:'thero', scale:3.3, hp:480, dmg:23, speed:5.8, reward:55, body:0xa3202a, belly:0xf0b48a, accent:0xffc531, eye:0xfff27a, horns:true, glow:true, bigHead:true, lair:[455, 325] },
   { id:'coral', name:'Rex Corallo', kind:'thero', scale:2.8, hp:380, dmg:19, speed:6.2, reward:40, body:0xff7f6b, belly:0xffe0d2, accent:0x7b2cbf, eye:0x3df5ff, frill:true, fins:true, lair:[-200, 470] },
-  { id:'storm', name:'Rex Tempesta', kind:'thero', scale:3.0, hp:420, dmg:21, speed:6.6, reward:45, body:0x4a5d8f, belly:0xc8d3ef, accent:0x5ad1ff, eye:0xffffff, crest:true, tailTip:true, longSnout:true, lair:[-540, 120] }
+  { id:'storm', name:'Rex Tempesta', kind:'thero', scale:3.0, hp:420, dmg:21, speed:6.6, reward:45, body:0x4a5d8f, belly:0xc8d3ef, accent:0x5ad1ff, eye:0xffffff, crest:true, tailTip:true, longSnout:true, lair:[-540, 120] },
+  { id:'king', name:'Re Mattone', titan:true, special:'slam', kind:'thero', scale:5, hp:3500, dmg:55, speed:7, reward:250, body:0x5b2a86, belly:0xd9c2f0, accent:0xffd21f, eye:0xff3030, bigHead:true, crown:true, horns:true, lair:[-130, -560] },
+  { id:'claw', name:'Artiglio', titan:true, special:'dash', kind:'thero', scale:3.4, hp:2200, dmg:40, speed:9.5, reward:200, body:0xb5651d, belly:0xf3d9b0, accent:0x1f4e9e, eye:0xffe14d, stripes:true, claws:true, longSnout:true, lair:[-250, 200] },
+  { id:'titano', name:'Titanosauro', titan:true, special:'sweep', kind:'sauro', scale:3.2, hp:5000, dmg:45, speed:4.8, reward:300, body:0x6e7f5a, belly:0xd8d2b0, accent:0xa8743a, eye:0x1b1b1b, lair:[60, -300] }
 ];
 const STAGES = [
   { name:'Fondamenta', cost:{ wood:8 }, info:'Un pavimento solido per la tua casa.' },
@@ -385,9 +418,10 @@ document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 const SKY = 0x9fd8ff;
 scene.background = new THREE.Color(SKY);
-scene.fog = LOW ? new THREE.Fog(SKY, 95, 205) : new THREE.Fog(SKY, 150, 330);
+const FOGNEAR = LOW ? 95 : 150, FOGFAR = LOW ? 205 : 330;
+scene.fog = new THREE.Fog(SKY, FOGNEAR, FOGFAR);
 const camera = new THREE.PerspectiveCamera(LOW && innerHeight > innerWidth ? 70 : 60, innerWidth / innerHeight, .1, LOW ? 300 : 520);
-scene.add(new THREE.HemisphereLight(0xffffff, 0x5a7a3a, .72));
+const hemi = new THREE.HemisphereLight(0xffffff, 0x5a7a3a, .72); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff4dd, .82);
 sun.castShadow = true;
 sun.shadow.mapSize.set(LOW ? 1024 : 2048, LOW ? 1024 : 2048);
@@ -472,6 +506,10 @@ const studTex = (() => {
   return t;
 })();
 const TMAT = new THREE.MeshLambertMaterial({ map:studTex, vertexColors:true });
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.3, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const glows = [];
+function addGlow(parent, x, y, z, color, size) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, color, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, fog:false })); s.position.set(x, y, z); s.scale.setScalar(size); parent.add(s); glows.push({ s, color }); return s; }
+const plights = [0, 1].map(() => { const l = new THREE.PointLight(0xffb347, 0, 20, 1.6); l.userData.on = 0; scene.add(l); return l; });
 
 /* ================= labels / bars ================= */
 function label(text, color = '#fff', w = 5.3) {
@@ -518,11 +556,12 @@ function buildDino(d) {
       if (d.horns) hb.push({ w:.16, h:.3, d:.16, x:s * .28 * hs, y:.55 + .28 * hs + .12, z:hz + .2, c:d.accent, rx:-.3, studs:false });
     }
     for (let i = 0; i < 4; i++) for (const s of [-1, 1]) hb.push({ w:.07, h:.12, d:.07, x:s * .33 * hs, y:.55 - .28 * hs - .05, z:hz + .55 + i * (hl - .6) / 4, c:0xffffff, studs:false });
+    if (d.crown) { hb.push({ w:.84, h:.12, d:.34, y:.55 + .28 * hs + .06, z:hz + .35, c:d.accent, studs:false }); for (let i = 0; i < 5; i++) hb.push({ w:.14, h:.26 + (i % 2) * .16, d:.14, x:-.3 + i * .15, y:.55 + .28 * hs + .22 + (i % 2) * .08, z:hz + .35, c:i === 2 ? 0xe3242b : d.accent, studs:false }); }
     if (d.crest) for (let i = 0; i < 4; i++) hb.push({ w:.1, h:.22 + i * .07, d:.28, y:.55 + .28 * hs + .1 + i * .035, z:hz + .75 - i * .27, c:d.accent, studs:false });
     head.add(M(hb));
     const jaw = new THREE.Group(); jaw.position.set(0, .55 - .28 * hs - .1, hz + .15); head.add(jaw); R.jaw = jaw;
     jaw.add(M([{ w:.68 * hs, h:.2, d:hl - .15, z:(hl - .15) / 2, c:d.belly, studs:false }]));
-    for (const s of [-1, 1]) rig.add(M([{ w:.14, h:.14, d:.45, x:s * .5, y:1.25, z:.85, c:d.body, rx:.5, studs:false }]));
+    for (const s of [-1, 1]) rig.add(M(d.claws ? [{ w:.2, h:.2, d:.75, x:s * .52, y:1.15, z:1, c:d.body, rx:.6, studs:false }, { w:.08, h:.36, d:.08, x:s * .52, y:.86, z:1.38, c:0xf3ead2, rx:.3, studs:false }] : [{ w:.14, h:.14, d:.45, x:s * .5, y:1.25, z:.85, c:d.body, rx:.5, studs:false }]));
     for (const s of [-1, 1]) {
       const g = new THREE.Group(); g.position.set(s * .42, 1.12, -.15);
       g.add(M([{ w:.4, h:.5, d:.6, y:-.12, c:d.body }, { w:.28, h:.6, d:.28, y:-.65, c:d.body, studs:false }, { w:.42, h:.14, d:.62, y:-1.05, z:.12, c:d.accent }]));
@@ -537,6 +576,29 @@ function buildDino(d) {
       g.add(M(tb)); parent.add(g); R.tail.push(g); parent = g; pos = [0, 0, -s[2] + .05];
     });
     R.bh = d.bigHead ? 2.9 : 2.6; R.br = .55;
+  } else if (d.kind === 'sauro') {
+    const bodyM = M([{ w:2.4, h:1.8, d:3.6, c:d.body }, { w:2, h:.3, d:3, y:-1, c:d.belly, studs:false }, ...[-1, 0, 1].map(i => ({ w:1.2, h:.25, d:.8, y:1, z:i * 1.1, c:d.accent }))]);
+    bodyM.position.y = 2.7; rig.add(bodyM);
+    for (const [sx, sz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) { const g = new THREE.Group(); g.position.set(sx * .85, 1.95, sz * 1.2); g.add(M([{ w:.75, h:1.9, d:.75, y:-.95, c:d.body, studs:false }, { w:.9, h:.2, d:.95, y:-1.85, c:d.belly }])); rig.add(g); R.legs.push(g); }
+    const nk = []; for (let i = 0; i < 6; i++) nk.push({ w:.85 - i * .06, h:.8, d:.85, y:3.1 + i * .55, z:1.7 + i * .45, c:i % 2 ? d.body : d.accent, studs:false });
+    rig.add(M(nk));
+    const head = new THREE.Group(); head.position.set(0, 6.2, 4.4); rig.add(head); R.head = head;
+    const hb = [{ w:.8, h:.6, d:1.1, z:.3, c:d.body }]; for (const s of [-1, 1]) hb.push({ w:.05, h:.14, d:.16, x:s * .41, y:.1, z:.4, c:0xffffff, studs:false }, { w:.06, h:.08, d:.08, x:s * .43, y:.1, z:.43, c:d.eye, studs:false });
+    head.add(M(hb));
+    const jaw = new THREE.Group(); jaw.position.set(0, -.3, .1); head.add(jaw); R.jaw = jaw; jaw.add(M([{ w:.7, h:.16, d:.9, z:.45, c:d.belly, studs:false }]));
+    let parent = rig, pos = [0, 2.9, -1.8];
+    [[1.3, 1.1, 1], [1.05, .9, 1], [.8, .7, 1], [.6, .5, .9], [.42, .36, .9], [.28, .25, .8]].forEach((s, i) => { const g = new THREE.Group(); g.position.set(...pos); g.rotation.x = .1; g.add(M([{ w:s[0], h:s[1], d:s[2], z:-s[2] / 2, c:i % 2 ? d.accent : d.body, studs:false }])); parent.add(g); R.tail.push(g); parent = g; pos = [0, 0, -s[2] + .05]; });
+    R.bh = 6.8; R.br = 1.5;
+  } else if (d.kind === 'ptero') {
+    const bodyM = M([{ w:.55, h:.45, d:1.3, c:d.body }, { w:.45, h:.12, d:1, y:-.26, c:d.belly, studs:false }, { w:.2, h:.2, d:.5, z:-.85, c:d.body, studs:false }]);
+    bodyM.position.y = 1; rig.add(bodyM);
+    for (const s of [-1, 1]) { const g = new THREE.Group(); g.position.set(s * .15, .78, -.2); g.add(M([{ w:.12, h:.55, d:.12, y:-.27, c:0x6b4a2a, studs:false }, { w:.2, h:.08, d:.3, y:-.55, z:.08, c:0x6b4a2a, studs:false }])); rig.add(g); R.legs.push(g); }
+    const head = new THREE.Group(); head.position.set(0, 1.2, .65); rig.add(head); R.head = head;
+    head.add(M([{ w:.32, h:.32, d:.45, z:.15, c:d.body }, { w:.14, h:.1, d:1.1, y:.02, z:.85, c:d.belly, studs:false }, { w:.08, h:.34, d:.8, y:.27, z:-.25, rx:-.45, c:d.accent, studs:false }, { w:.05, h:.08, d:.08, x:.17, y:.07, z:.25, c:d.eye, studs:false }, { w:.05, h:.08, d:.08, x:-.17, y:.07, z:.25, c:d.eye, studs:false }]));
+    const jaw = new THREE.Group(); jaw.position.set(0, -.08, .35); head.add(jaw); R.jaw = jaw; jaw.add(M([{ w:.12, h:.06, d:.95, z:.48, c:d.belly, studs:false }]));
+    R.wings = [];
+    for (const s of [-1, 1]) { const w = new THREE.Group(); w.position.set(s * .27, 1.1, .1); w.add(M([{ w:1.9, h:.07, d:.85, x:s * .95, c:0xc9a27a, studs:false }, { w:1.5, h:.06, d:.5, x:s * 2.6, z:-.12, c:0xb38a5f, studs:false }, { w:3.4, h:.1, d:.1, x:s * 1.75, z:.38, c:d.body, studs:false }])); rig.add(w); R.wings.push(w); }
+    R.bh = 1.5; R.br = .55;
   } else {
     const wide = d.extra === 'ankylo' ? 1.9 : 1.45, bh = d.extra === 'ankylo' ? .75 : .95;
     const body = [{ w:wide, h:bh, d:2.3, c:d.body }, { w:wide - .3, h:.2, d:1.9, y:-bh / 2 - .08, c:d.belly, studs:false }];
@@ -580,6 +642,7 @@ function animDino(R, dt, moving, speedF) {
   R.legs.forEach((l, i) => l.rotation.x = Math.sin(R.phase + (i % 2 ? Math.PI : 0) + (i > 1 ? Math.PI : 0)) * a);
   R.rig.position.y = moving ? Math.abs(Math.sin(R.phase)) * .06 : 0;
   R.tail.forEach((t, i) => t.rotation.y = Math.sin(R.phase * .5 + i * .7) * (.12 + i * .04));
+  if (R.wings) { R.wph = (R.wph || 0) + dt * (R.flying ? 10 : 3); const w = R.flying ? Math.sin(R.wph) * .6 : .95 + Math.sin(R.wph) * .05; R.wings[0].rotation.z = -w; R.wings[1].rotation.z = w; R.rig.rotation.x = R.flying ? clamp(-(R.vy || 0) * .04, -.5, .5) : 0; }
   R.bite = Math.max(0, R.bite - dt);
   const k = R.bite > 0 ? Math.sin((R.bite / .3) * Math.PI) : 0;
   R.jaw.rotation.x = R.windup ? .7 : k * .7;
@@ -1089,6 +1152,7 @@ function buildStage(i, pop) {
   const m = brickMesh(stageBricks(i)); hideout.add(m); stageMeshes[i] = m;
   if (pop) { m.scale.setScalar(.01); m.userData.pop = 0; burst(new THREE.Vector3(0, HL + 2, 0), [0x8a5426, 0x9aa0a6, 0xe3242b, 0xffd21f], 24, .35, 7); }
   homeSign.position.y = i >= 2 ? 11 : i >= 1 ? 5 : 3.2;
+  if (i === 3) for (const x of [-2.6, 2.6]) addGlow(hideout, x, 1.75, 6.2, 0xffa53f, 2.6);
 }
 
 /* ================= player builds ================= */
@@ -1114,6 +1178,8 @@ function footprint(t, rot) { const d = BUILDS[t]; return rot % 2 ? [d.fd, d.fw] 
 function makeBuildMesh(t, c, extra) {
   const d = BUILDS[t], g = new THREE.Group();
   g.add(brickMesh(d.bricks(t === 'farm' ? extra : c)));
+  if (t === 'campfire') addGlow(g, 0, .9, 0, 0xffa53f, 3.6);
+  if (t === 'lamp') addGlow(g, 0, 3.75, 0, 0xe7a3ff, 4.5);
   if (t === 'campfire') { const f = brickMesh([{ w:.5, h:.6, d:.5, y:.6, c:0xff8a1f, studs:false }, { w:.3, h:.45, d:.3, y:1, c:0xffd21f, studs:false }], GLOW, false); g.add(f); g.userData.flame = f; }
   if (t === 'lamp') g.add(brickMesh([{ w:.6, h:.6, d:.6, y:3.75, c:0xf0c8ff, studs:false }], GLOW, false));
   if (t === 'statue') { const R = buildDino({ kind:'thero', scale:.75, body:0x9fe3ff, belly:0xe6f8ff, accent:0x5ad1ff, eye:0xffffff }); R.root.position.y = .95; g.add(R.root); }
@@ -1141,7 +1207,8 @@ function addBuild(rec, free) {
 }
 function setFarm(b, ripe) { b.ripe = ripe; b.mesh.remove(b.mesh.children[0]); b.mesh.add(brickMesh(BUILDS.farm.bricks(ripe))); }
 function removeBuild(b) {
-  scene.remove(b.mesh);
+  scene.remove(b.mesh); play('brk');
+  for (let i = glows.length - 1; i >= 0; i--) if (glows[i].s.parent === b.mesh) glows.splice(i, 1);
   for (const k of b.cells) { const a = cellBuilds.get(k); if (a) { const i = a.indexOf(b); if (i >= 0) a.splice(i, 1); if (!a.length) cellBuilds.delete(k); } refreshSG(k); }
   if (b.person) { scene.remove(b.person.g); people.splice(people.indexOf(b.person), 1); }
   builds.splice(builds.indexOf(b), 1);
@@ -1162,15 +1229,15 @@ function setPlayerDino(id) {
   PD = buildDino(d); scene.add(PD.root);
   P.def = d; P.grow = growMul(); PD.setScale(d.scale * P.grow);
   calcStats(); P.hp = S.maxHp; P.lastMax = S.maxHp;
-  $('dname').textContent = d.name; updHud();
+  $('dname').textContent = d.name; $('bJump').textContent = d.fly ? 'Vola' : 'Salta'; P.flying = false; updHud();
 }
 function eat(v, pos) {
   G.hunger = Math.min(100, G.hunger + v * 7);
-  floatText('+' + v + ' cibo', pos, '#ffb15c');
+  floatText('+' + v + ' cibo', pos, '#ffb15c'); play('eat');
   if (G.lvl >= MAXLV) return;
   G.xp += v;
   while (G.lvl < MAXLV && G.xp >= need(G.lvl)) {
-    G.xp -= need(G.lvl); G.lvl++;
+    G.xp -= need(G.lvl); G.lvl++; play('level');
     log(`Sei cresciuto! Livello ${G.lvl}, taglia ×${Math.pow(1.12, G.lvl).toFixed(1)}`);
     burst(P.pos.clone().setY(P.pos.y + S.height * .6), [P.def.body, P.def.accent, 0xffd21f], 20, .25 * S.s + .2, 6 + S.s);
   }
@@ -1187,6 +1254,7 @@ const enemies = BOSSES.map(def => {
 });
 const bossMul = () => 1 + G.lvl * .14;
 function spawnBoss(e) {
+  if (e.act && e.act.ring) scene.remove(e.act.ring); e.act = null; e.sp = 3; e.R.rig.rotation.y = 0;
   e.alive = true; e.max = Math.round(e.def.hp * bossMul()); e.hp = e.max;
   e.pos.set(e.def.lair[0] + rand(-6, 6), 0, e.def.lair[1] + rand(-6, 6)); e.y = terrY(e.pos.x, e.pos.z);
   e.R.root.visible = true; e.cd = 2; e.windup = 0; e.R.windup = false; e.st = 'idle';
@@ -1195,7 +1263,7 @@ function renderBossList(el = $('bosses')) {
   if (!el.offsetParent && el.id === 'bosses') return;
   el.innerHTML = enemies.map(e => {
     const d = Math.round(Math.hypot(e.pos.x - P.pos.x, e.pos.z - P.pos.z));
-    return `<div class="${e.alive ? '' : 'dead'}"><b style="background:${hex(e.def.body)}"></b>${e.def.name} <span style="opacity:.7">${e.alive ? d + ' m · ' + Math.round(e.def.reward * (1 + G.lvl * .1)) + ' monete' : 'torna tra ' + Math.ceil(e.respawn) + 's'}</span></div>`;
+    return `<div class="${e.alive ? '' : 'dead'}"><b style="background:${hex(e.def.body)}"></b>${e.def.titan ? '<em>TITANO</em> ' : ''}${e.def.name} <span style="opacity:.7">${e.alive ? d + ' m · ' + Math.round(e.def.reward * (1 + G.lvl * .1)) + ' monete' : 'torna tra ' + Math.ceil(e.respawn) + 's'}</span></div>`;
   }).join('');
 }
 
@@ -1231,7 +1299,7 @@ function hitPtero(f) {
     f.alive = false; f.respawn = 45; f.R.root.visible = false;
     burst(p, [0x9c7a54, 0xc9a27a, 0xe3242b, 0xe8c36a], 26, .35, 8); burst(p, [0xffcc00], 6, .25, 6);
     const coins = Math.round(6 * (1 + G.lvl * .1)); G.coins += coins;
-    floatText('+' + coins + ' monete', p.clone().setY(p.y + 1.5), '#ffd21f');
+    floatText('+' + coins + ' monete', p.clone().setY(p.y + 1.5), '#ffd21f'); play('coin');
     log(`Hai abbattuto un pterodattilo! +${coins} monete`);
     eat(3, p); save(); updHud();
   }
@@ -1247,7 +1315,7 @@ function updFliers(dt, t, safe) {
     const cruise = Math.max(groundY(f.x, f.z), WY) + 22;
     let tx, ty, tz, sp = 11, flap = 6;
     if (f.st === 'circle') {
-      if (!P.dead && !safe && dh < 55 && f.cd <= 0 && Math.hypot(f.x - f.home[0], f.z - f.home[1]) < 160) { f.st = 'dive'; f.t = 6; }
+      if (!P.dead && !safe && dh < 55 && f.cd <= 0 && Math.hypot(f.x - f.home[0], f.z - f.home[1]) < 160) { f.st = 'dive'; f.t = 6; sfxAt('screech', dh); }
       const cx = dh < 70 && !safe && !P.dead ? P.pos.x : f.home[0], cz = dh < 70 && !safe && !P.dead ? P.pos.z : f.home[1];
       f.a += dt * .45; tx = cx + Math.cos(f.a) * 26; tz = cz + Math.sin(f.a) * 26; ty = cruise;
     } else if (f.st === 'dive') {
@@ -1291,6 +1359,7 @@ addEventListener('keydown', e => {
   if (k === 'm') openMap();
   if (k === 'e') talk();
   if (k === 'r' && buildMode) rotateBuild();
+  if (buildMode && /^[1-9]$/.test(k)) { const it = barItems()[+k - 1]; if (it) pickItem(it); }
   if (k === 'c' && buildMode) colorBuild();
 });
 addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
@@ -1322,7 +1391,7 @@ cv.addEventListener('pointermove', e => {
 const upPtr = e => {
   ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0;
   if (!drag || e.pointerId !== drag.id) return;
-  if (e.type === 'pointerup' && drag.moved < 10 && started && !paused) { if (drag.btn === 2 && buildMode) exitBuild(); else attack(); }
+  if (e.type === 'pointerup' && drag.moved < 10 && started && !paused) { if (drag.btn === 2 && buildMode) exitBuild(); else if (!(buildMode && e.pointerType !== 'mouse')) attack(); }
   drag = null;
 };
 cv.addEventListener('pointerup', upPtr); cv.addEventListener('pointercancel', upPtr);
@@ -1334,12 +1403,14 @@ JZ.addEventListener('pointerdown', e => {
   if (joy.id !== null) return;
   joy.id = e.pointerId; try { JZ.setPointerCapture(e.pointerId); } catch (er) {}
   joy.cx = e.clientX; joy.cy = e.clientY;
-  J.style.left = (e.clientX - 62) + 'px'; J.style.top = (e.clientY - 62) + 'px'; J.style.bottom = 'auto';
+  const zr = JZ.getBoundingClientRect();
+  J.style.left = clamp(e.clientX - zr.left - 62, 4, zr.width - 128) + 'px'; J.style.top = clamp(e.clientY - zr.top - 62, 4, zr.height - 128) + 'px'; J.style.bottom = 'auto';
   J.classList.add('on'); moveJoy(e);
 });
 JZ.addEventListener('pointermove', e => { if (e.pointerId === joy.id) moveJoy(e); });
 const endJoy = e => { if (e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; joy.l = 0; K.style.transform = ''; J.style.left = J.style.top = J.style.bottom = ''; J.classList.remove('on'); };
 JZ.addEventListener('pointerup', endJoy); JZ.addEventListener('pointercancel', endJoy);
+function joyReset() {}
 function moveJoy(e) {
   let x = (e.clientX - joy.cx) / 52, y = (e.clientY - joy.cy) / 52;
   const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
@@ -1349,33 +1420,36 @@ if (TOUCH) JZ.classList.remove('hidden');
 $('mini').onclick = () => openMap();
 document.addEventListener('visibilitychange', () => { if (document.hidden && started) save(); for (const k in keys) keys[k] = false; });
 // action buttons react on pointerdown, so they work with a second finger while the joystick is held
-let biteHeld = false;
+const HOLD = { bite:false, jump:false };
 function press(id, fn, hold) {
   const el = $(id);
-  el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); try { el.setPointerCapture(e.pointerId); } catch (er) {} if (hold) biteHeld = true; fn(); });
-  const up = () => { if (hold) biteHeld = false; };
+  el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); try { el.setPointerCapture(e.pointerId); } catch (er) {} if (hold) HOLD[hold] = true; fn(); });
+  const up = () => { if (hold) HOLD[hold] = false; };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
   el.addEventListener('click', e => { if (e.detail === 0) fn(); });
 }
-press('bBite', () => attack(), true);
-press('bJump', () => jump());
+press('bBite', () => attack(), 'bite');
+press('bJump', () => jump(), 'jump');
 $('bBuild').onclick = () => buildMode ? exitBuild() : openBuild();
 $('bShop').onclick = () => openShop();
 $('bMap').onclick = () => openMap();
 press('bTalk', () => talk());
-press('bPlace', () => placeBuild());
 press('bRot', () => rotateBuild());
 press('bCol', () => colorBuild());
-$('bCancel').onclick = () => exitBuild();
+$('bbExit').onclick = () => exitBuild();
 
 /* ================= actions ================= */
 const canAct = () => started && !paused && !P.dead;
-function jump() { if (!canAct()) return; if (P.onGround || P.swim) { P.vy = 8.5 + S.s * 1.6; P.onGround = false; } }
+function jump() {
+  if (!canAct()) return;
+  if (P.def.fly) { if (P.onGround || P.swim) { P.vy = 7; P.onGround = false; P.flying = true; play('jump'); } return; }
+  if (P.onGround || P.swim) { P.vy = 8.5 + S.s * 1.6; P.onGround = false; play('jump'); }
+}
 function attack() {
   if (!canAct()) return;
   if (buildMode) { placeBuild(); return; }
   if (P.cd > 0) return;
-  P.cd = .42; PD.bite = .3;
+  P.cd = .42; PD.bite = .3; play('bite');
   const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw), reach = S.reach;
   let best = null, bd = 1e9, bt = null;
   const consider = (x, z, r, obj, type) => {
@@ -1406,7 +1480,9 @@ function hitProp(p, crush) {
   p.hp = crush ? 0 : p.hp - 1;
   const pos = new THREE.Vector3(p.x, p.y + Math.min(d.h, 2), p.z);
   burst(pos, d.col, crush ? 8 : 5, .25, 4);
+  if (!crush) play('crunch');
   if (p.hp > 0) return;
+  if (!crush) play('brk');
   p.alive = false; p.respawn = 70; p.ch.dirty = true;
   if (d.loot) addMats(d.loot, pos);
   if (d.food && !crush) eat(d.food, pos);
@@ -1423,7 +1499,9 @@ function hitEnemy(e) {
   if (e.hp <= 0) killEnemy(e);
 }
 function killEnemy(e) {
-  e.alive = false; e.respawn = 45; e.windup = 0; e.R.windup = false;
+  e.alive = false; e.respawn = e.def.titan ? 120 : 45; e.windup = 0; e.R.windup = false; e.R.rig.rotation.y = 0;
+  if (e.act && e.act.ring) scene.remove(e.act.ring); e.act = null; play('brk'); play('coin');
+  if (e.def.titan) { log(`Incredibile! Hai sconfitto il titano ${e.def.name}!`); play('level'); }
   e.R.root.visible = e.bar.visible = e.nm.visible = false;
   const p = e.pos.clone(); p.y = e.y + e.R.height * .5;
   burst(p, [e.def.body, e.def.belly, e.def.accent], 40, .5, 10); burst(p, [0xffcc00], 14, .3, 8);
@@ -1464,42 +1542,81 @@ function buildHideout() {
   const s = STAGES[G.stage];
   if (!nearHome()) { warn('Vai sulla piattaforma del rifugio per migliorarlo.'); return; }
   if (!afford(s.cost)) return;
-  pay(s.cost); buildStage(G.stage, true); G.stage++; applyHideoutSG();
+  pay(s.cost); buildStage(G.stage, true); G.stage++; applyHideoutSG(); play('place'); play('level');
   log(`Costruito: ${s.name}! ${s.info}`); save(); updHud();
 }
 
-/* ---------- build menu ---------- */
+/* ---------- build bar ---------- */
+const barItems = () => [...(G.stage < STAGES.length ? ['hideout'] : []), ...Object.keys(BUILDS), 'remove'];
+const SHORT = { block:'Mattoncino', wall:'Muro', bridge:'Ponte', campfire:'Falò', farm:'Orto', tower:'Torre', house:'Casa', lamp:'Lampione', statue:'Statua' };
+function miniCost(c) { return Object.entries(c).map(([k, v]) => { const m = MATS.find(x => x[0] === k); return `<span class="${G.m[k] >= v ? '' : 'no'}"><i class="ico" style="width:9px;height:9px;border-width:1.5px;background:${hex(m[2])}"></i>${v}</span>`; }).join(''); }
+let barSig = '';
+function renderBar(force) {
+  if (!buildMode) return;
+  const sig = buildMode.t + '|' + G.stage + '|' + MATS.map(m => G.m[m[0]]).join(',') + '|' + nearHome();
+  if (!force && sig === barSig) return; barSig = sig;
+  const el = $('bbItems'), sl = el.scrollLeft;
+  el.innerHTML = barItems().map((id, i) => {
+    if (id === 'hideout') { const st = STAGES[G.stage], ok = afford(st.cost) && nearHome(); return `<button data-k="hideout" class="home ${ok ? '' : 'off'}"><b>Rifugio: ${st.name}</b><span class="c">${miniCost(st.cost)}</span></button>`; }
+    if (id === 'remove') return `<button data-k="remove" class="${buildMode.t === 'remove' ? 'sel' : ''}"><b>Rimuovi</b><span class="c">riprendi metà</span></button>`;
+    const d = BUILDS[id];
+    return `<button data-k="${id}" class="${buildMode.t === id ? 'sel' : ''} ${afford(d.cost) ? '' : 'off'}"><b>${SHORT[id]}</b><span class="c">${miniCost(d.cost)}</span></button>`;
+  }).join('');
+  el.scrollLeft = sl;
+  const t = buildMode.t;
+  let info;
+  if (t === 'remove') info = 'Mira a una tua costruzione e premi Rimuovi.';
+  else {
+    const d = BUILDS[t], miss = Object.entries(d.cost).filter(([k, v]) => G.m[k] < v).map(([k, v]) => `${v - G.m[k]} ${MATS.find(m => m[0] === k)[1].toLowerCase()}`);
+    info = `${d.name}: ${d.desc}` + (miss.length ? ` · Ti mancano ${miss.join(', ')}` : '');
+  }
+  $('bbInfo').textContent = info;
+  $('bBite').textContent = t === 'remove' ? 'Rimuovi' : 'Piazza';
+  $('bCol').classList.toggle('hidden', !(BUILDS[t] && BUILDS[t].color));
+}
+let barDown = null;
+$('bbItems').addEventListener('pointerdown', e => { barDown = { x:e.clientX, y:e.clientY }; });
+$('bbItems').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (barDown && Math.abs(e.clientX - barDown.x) > 12) return;
+  pickItem(b.dataset.k);
+});
+function pickItem(k) {
+  if (k === 'hideout') {
+    const st = STAGES[G.stage];
+    if (!nearHome()) { warn('Vai sulla piattaforma del rifugio per costruirlo.'); return; }
+    if (!afford(st.cost)) { warn('Ti mancano materiali per: Rifugio ' + st.name + '.'); return; }
+    buildHideout(); renderBar(true); return;
+  }
+  buildMode.t = k; buildMode.rot = 0; makeGhost(); renderBar(true);
+}
 function openBuild() {
   if (!started || P.dead) return;
-  const hs = G.stage < STAGES.length ? STAGES[G.stage] : null;
-  let h = `<div class="it" style="background:#fff7cc"><h3><i style="background:#e3242b"></i>Rifugio: ${hs ? hs.name : 'completo'}</h3><p>${hs ? hs.info + (nearHome() ? '' : ' Stai sulla piattaforma del rifugio per costruire.') : 'Il tuo rifugio è completo.'}</p>${hs ? `<div class="cost">${costHTML(hs.cost)}</div><button class="btn grn" data-h ${afford(hs.cost) && nearHome() ? '' : 'disabled'}>Costruisci</button>` : ''}</div>`;
-  h += Object.entries(BUILDS).map(([id, d]) => `<div class="it"><h3><i style="background:${hex(d.color ? 0xe3242b : 0x8a5426)}"></i>${d.name}</h3><p>${d.desc}</p><div class="cost">${costHTML(d.cost)}</div><button class="btn grn" data-b="${id}" ${afford(d.cost) ? '' : 'disabled'}>Piazza</button></div>`).join('');
-  h += `<div class="it"><h3><i style="background:#1b1b1b"></i>Rimuovi</h3><p>Smonta qualcosa che hai costruito e riprendi metà dei materiali.</p><button class="btn" data-b="remove">Modalità rimozione</button></div>`;
-  $('buildGrid').innerHTML = h; openP('buildP');
+  enterBuild(buildMode?.t || (G.stage < STAGES.length && nearHome() ? 'block' : 'block'));
 }
-$('buildGrid').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b || b.disabled) return;
-  if (b.dataset.h !== undefined) { closeP(); buildHideout(); return; }
-  closeP(); enterBuild(b.dataset.b);
-});
 let ghost = null;
-const GHOSTOK = new THREE.MeshBasicMaterial({ color:0x5fe36a, transparent:true, opacity:.5, depthWrite:false });
+const GHOSTOK = new THREE.MeshBasicMaterial({ color:0x5fe36a, transparent:true, opacity:.55, depthWrite:false });
 const GHOSTNO = new THREE.MeshBasicMaterial({ color:0xe3242b, transparent:true, opacity:.5, depthWrite:false });
+let GHOSTC = null;
 function enterBuild(t) {
   buildMode = { t, rot:0, c:buildMode?.c ?? 0xe3242b };
-  makeGhost(); $('bbtns').classList.remove('hidden'); $('sideMain').classList.add('hidden'); $('bCol').classList.toggle('hidden', !(BUILDS[t] && BUILDS[t].color));
-  if (!TOUCH) log(t === 'remove' ? 'Modalità rimozione: mira alla tua costruzione e fai clic.' : `Piazza: ${BUILDS[t].name}. Clic per piazzare, R ruota${BUILDS[t].color ? ', C colore' : ''}, Esc per finire.`);
+  $('hud').classList.add('building'); joyReset();
+  makeGhost(); renderBar(true);
+  if (!TOUCH) log('Scegli dalla barra (o tasti 1-9) · clic per piazzare · R ruota · C colore · Esc per uscire');
 }
-function exitBuild() { buildMode = null; if (ghost) scene.remove(ghost); ghost = null; $('bbtns').classList.add('hidden'); $('sideMain').classList.remove('hidden'); }
+function exitBuild() {
+  buildMode = null; if (ghost) scene.remove(ghost); ghost = null;
+  $('hud').classList.remove('building'); $('bBite').textContent = 'Morso';
+}
 function makeGhost() {
   if (ghost) scene.remove(ghost);
   const t = buildMode.t;
   if (t === 'remove') { ghost = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.1, 2.1), GHOSTNO); }
-  else { ghost = new THREE.Group(); const m = new THREE.Mesh(brickGeo(BUILDS[t].bricks(t === 'farm' ? true : buildMode.c)), GHOSTOK); ghost.add(m); ghost.userData.m = m; }
+  else { ghost = new THREE.Group(); const m = new THREE.Mesh(brickGeo(BUILDS[t].bricks(t === 'farm' ? true : buildMode.c)), GHOSTOK); ghost.add(m); ghost.userData.m = m; GHOSTC = BUILDS[t].color ? new THREE.MeshBasicMaterial({ color:buildMode.c, transparent:true, opacity:.75, depthWrite:false }) : null; }
   scene.add(ghost);
 }
 function rotateBuild() { if (!buildMode) return; buildMode.rot = (buildMode.rot + 1) % 4; }
-function colorBuild() { if (!buildMode || !BUILDS[buildMode.t]?.color) return; const i = BCOLORS.indexOf(buildMode.c); buildMode.c = BCOLORS[(i + 1) % BCOLORS.length]; makeGhost(); }
+function colorBuild() { if (!buildMode || !BUILDS[buildMode.t]?.color) return; const i = BCOLORS.indexOf(buildMode.c); buildMode.c = BCOLORS[(i + 1) % BCOLORS.length]; makeGhost(); $('bCol').style.background = hex(buildMode.c); }
 function placement() {
   const t = buildMode.t;
   if (t === 'remove') {
@@ -1538,6 +1655,8 @@ function placeBuild() {
   if (!afford(d.cost)) { warn(`Materiali insufficienti per: ${d.name}.`); return; }
   pay(d.cost);
   addBuild({ t:buildMode.t, i:pl.i0, j:pl.j0, r:buildMode.rot, y:pl.base, c:buildMode.c });
+  try { navigator.vibrate && navigator.vibrate(15); } catch (er) {}
+  play('place');
   const g = groundY(P.pos.x, P.pos.z); if (g > P.pos.y) P.pos.y = g;
   save(); updHud();
 }
@@ -1550,8 +1669,8 @@ function renderShop() {
   $('shopGrid').innerHTML = Object.entries(DINOS).map(([id, d]) => {
     const own = G.unlocked.includes(id), sel = G.selected === id;
     const btn = sel ? '<button class="btn" disabled>In gioco</button>' : own ? `<button class="btn blue" data-sel="${id}">Gioca</button>` : `<button class="btn yel" data-buy="${id}" ${G.coins < d.cost ? 'disabled' : ''}>Sblocca: ${d.cost} monete</button>`;
-    const st = (n, v, m) => `<div class="st">${n}<span><i style="width:${(v / m) * 100}%"></i></span></div>`;
-    return `<div class="it"><h3><i style="background:${hex(d.body)}"></i>${d.name}</h3>${st('Salute', d.hp, mx.hp)}${st('Morso', d.dmg, mx.dmg)}${st('Velocità', d.speed, mx.speed)}${btn}</div>`;
+    const st = (n, v, m) => `<div class="st">${n}<span><i style="width:${Math.min(100, (v / m) * 100)}%"></i></span></div>`;
+    return `<div class="it"><h3><i style="background:${hex(d.body)}"></i>${d.name}</h3>${st('Salute', d.hp, mx.hp)}${st('Morso', d.dmg, mx.dmg)}${st('Velocità', d.speed, mx.speed)}${d.fly ? '<p>Sa volare! Tieni premuto Vola per salire.</p>' : ''}${btn}</div>`;
   }).join('');
 }
 $('shopGrid').addEventListener('click', e => {
@@ -1634,7 +1753,7 @@ let shake = 0, hurtVis = -1;
 function hurtPlayer(dmg, from) {
   if (P.dead) return;
   P.hp -= dmg; P.hurt = .5; shake = .35; PD.flash = .12;
-  if (dmg > 0) try { navigator.vibrate && navigator.vibrate(50); } catch (er) {}
+  if (dmg > 0) { try { navigator.vibrate && navigator.vibrate(50); } catch (er) {} play('hurt'); }
   if (from) { const away = P.pos.clone().sub(from).setY(0); if (away.lengthSq() > 1e-4) P.vel.add(away.normalize().multiplyScalar(6)); }
   floatText('-' + Math.round(dmg), P.pos.clone().setY(P.pos.y + S.height + .5), '#ff6b6b');
   if (P.hp <= 0) {
@@ -1692,7 +1811,7 @@ function update(dt, t) {
   if (G.hunger <= 0 && !P.dead) { P.hp -= dt * 2; if (P.hp <= 0) hurtPlayer(0); else warn('Stai morendo di fame! Mangia qualcosa.'); }
   // player input
   P.cd = Math.max(0, P.cd - dt);
-  if (biteHeld && !buildMode && P.cd <= 0) attack();
+  if (HOLD.bite && !buildMode && P.cd <= 0) attack();
   let ix_ = joy.x, iy = joy.y;
   if (keys.w || keys.arrowup) iy += 1; if (keys.s || keys.arrowdown) iy -= 1;
   if (keys.a || keys.arrowleft) ix_ -= 1; if (keys.d || keys.arrowright) ix_ += 1;
@@ -1704,7 +1823,8 @@ function update(dt, t) {
     const s = Math.sin(camYaw), c = Math.cos(camYaw);
     mv.set(-s * iy + c * ix_, 0, -c * iy - s * ix_).normalize();
     const run = keys.shift || joy.l > .96;
-    let sp = S.speed * (run ? 1.45 : 1) * Math.min(1, il) * (P.swim ? .65 : 1);
+    const wading = !P.flying && !P.swim && g0 < WY && P.pos.y < WY + .3;
+    let sp = S.speed * (run ? 1.45 : 1) * Math.min(1, il) * (P.swim ? .5 : wading ? .7 : 1) * (P.flying ? 1.5 : 1);
     if (joy.id !== null && camTouch <= 0 && joy.y > -.3) camYaw = angLerp(camYaw, P.yaw + Math.PI, Math.min(1, dt * .9 * Math.min(1, il)));
     tryMove(mv.x * sp * dt, 0); tryMove(0, mv.z * sp * dt);
     P.yaw = angLerp(P.yaw, Math.atan2(mv.x, mv.z), Math.min(1, dt * 12));
@@ -1728,8 +1848,15 @@ function update(dt, t) {
   // vertical
   const g = groundY(P.pos.x, P.pos.z);
   const floor = (g < WY - S.height * .3) ? WY - S.height * .45 : g;
-  P.vy -= 28 * dt; P.pos.y += P.vy * dt;
-  if (P.pos.y <= floor) { P.pos.y = floor; if (P.vy < 0) P.vy = 0; P.onGround = true; } else P.onGround = P.pos.y - floor < .08;
+  if (P.def.fly && P.flying) {
+    if ((HOLD.jump || keys[' ']) && !P.dead) P.vy = Math.min(P.vy + 32 * dt, 8); else P.vy = Math.max(P.vy - 12 * dt, -3.5);
+    if (P.pos.y > Math.max(g, WY) + 70) P.vy = Math.min(P.vy, 0);
+  } else P.vy -= 28 * dt;
+  P.pos.y += P.vy * dt;
+  if (P.pos.y <= floor) { P.pos.y = floor; if (P.vy < 0) P.vy = 0; P.onGround = true; P.flying = false; } else P.onGround = P.pos.y - floor < .08;
+  const wet = !P.flying && g < WY && P.pos.y < WY + .2;
+  if (wet && !P.wet && started) play('splash');
+  P.wet = wet; PD.flying = P.flying; PD.vy = P.vy;
   P.ry = P.pos.y > P.ry ? P.ry + (P.pos.y - P.ry) * Math.min(1, dt * 16) : P.pos.y;
   PD.root.position.set(P.pos.x, P.ry, P.pos.z); PD.root.rotation.y = P.yaw;
   camTouch -= dt;
@@ -1740,13 +1867,14 @@ function update(dt, t) {
     let regen = insideHome() ? REGEN[G.stage] : 0;
     for (const b of builds) if (b.t === 'campfire' && Math.hypot(b.x - P.pos.x, b.z - P.pos.z) < 6 + S.radius) regen = Math.max(regen, 8);
     if (regen && P.hp < S.maxHp) { P.hp = Math.min(S.maxHp, P.hp + regen * S.m * dt); }
-    if (k0 >= 0 && BI[k0] === LAVA && P.pos.y < LV[k0] + .3) { P.hp -= 18 * dt * S.m; P.hurt = .4; warn('Ahi, lava! Esci subito!'); if (P.hp <= 0) hurtPlayer(0); }
+    if (k0 >= 0 && BI[k0] === LAVA && P.pos.y < LV[k0] + .4) { play('lava'); log('Bruciato dalla lava!'); burst(P.pos.clone().setY(P.pos.y + 1), [0xff6a1f, 0xffd21f, 0x1b1b1b], 16, .3, 6); hurtPlayer(P.hp + 1); }
   }
   P.hurt = Math.max(0, P.hurt - dt);
   const hv = Math.round(P.hurt * 20); if (hv !== hurtVis) { hurtVis = hv; $('hurt').style.boxShadow = `inset 0 0 120px 30px rgba(227,36,43,${P.hurt * .9})`; }
 
   // ---------- bosses ----------
   const safe = G.stage >= 2 && Math.abs(P.pos.x) < 6 && Math.abs(P.pos.z) < 6;
+  let tBest = 120, tE = null;
   for (const e of enemies) {
     if (!e.alive) {
       e.respawn -= dt;
@@ -1762,34 +1890,70 @@ function update(dt, t) {
     const aggro = 22 + e.def.scale * 3 + S.s * 2;
     const reachable = Math.abs(P.pos.y - e.y) < e.R.height + 2;
     // state machine with hysteresis (fixes the flip-flop jitter)
+    const prevSt = e.st;
     if (e.st === 'return') { if (lairD < 12) e.st = 'idle'; }
     else if (e.st === 'chase') { if (P.dead || safe || dist > aggro * 1.8 || lairD > 140) e.st = 'return'; }
     else if (!P.dead && !safe && dist < aggro && lairD < 120 && reachable) e.st = 'chase';
+    if (e.st === 'chase' && prevSt !== 'chase') sfxAt('roar', dist, e.def.titan ? 1.5 : 1);
+    const nm = nightMul(), dm = (1 + G.lvl * .12) * nm.dmg, ew = terrY(e.pos.x, e.pos.z) < WY - 1 ? .6 : 1;
     let moving2 = false;
-    if (e.windup > 0) {
+    if (e.act) {
+      const a = e.act; a.t -= dt;
+      if (a.ph === 0) {
+        if (dist > .5) e.yaw = angLerp(e.yaw, Math.atan2(dx, dz), Math.min(1, dt * 4));
+        e.R.windup = true;
+        if (a.ring) { a.ring.position.set(e.pos.x, e.y + .2, e.pos.z); a.ring.material.opacity = .3 + .25 * Math.sin(t * 18); }
+        if (a.t <= 0) {
+          e.R.windup = false; e.R.bite = .3; a.ph = 1;
+          if (a.k === 'slam') {
+            a.t = .5; if (a.ring) { scene.remove(a.ring); a.ring = null; }
+            shockwave(e.pos.x, e.y, e.pos.z, a.r); shake = .7; sfxAt('boom', dist, 1.6);
+            if (!P.dead && !safe && dist < a.r && P.onGround && reachable) hurtPlayer(e.def.dmg * dm * 1.2, e.pos);
+          } else if (a.k === 'dash') { a.t = .75; a.dx = dx / (dist || 1); a.dz = dz / (dist || 1); sfxAt('roar', dist, 1.2); }
+          else { a.t = .7; sfxAt('stomp', dist, 2); if (!P.dead && !safe && dist < range * 1.9 && reachable) hurtPlayer(e.def.dmg * dm, e.pos); }
+        }
+      } else {
+        if (a.k === 'dash') {
+          const st = 34 * dt, nx = e.pos.x + a.dx * st, nz = e.pos.z + a.dz * st;
+          if (!enemyBlocked(e, nx + a.dx * e.R.radius, nz + a.dz * e.R.radius)) { e.pos.x = nx; e.pos.z = nz; moving2 = true; } else a.t = 0;
+          e.yaw = Math.atan2(a.dx, a.dz);
+          const d2 = Math.hypot(P.pos.x - e.pos.x, P.pos.z - e.pos.z);
+          if (!a.hit && d2 < range && reachable && !safe && !P.dead) { a.hit = true; hurtPlayer(e.def.dmg * dm, e.pos); }
+        } else if (a.k === 'sweep') e.R.rig.rotation.y = (1 - Math.max(0, a.t) / .7) * Math.PI * 2;
+        if (a.t <= 0) { e.R.rig.rotation.y = 0; e.act = null; e.cd = 1; }
+      }
+    } else if (e.windup > 0) {
       e.windup -= dt;
       if (dist > .5) e.yaw = angLerp(e.yaw, Math.atan2(dx, dz), Math.min(1, dt * 3));
       if (e.windup <= 0) {
-        e.R.windup = false; e.R.bite = .3; e.cd = 1.5;
-        if (!P.dead && !safe && dist < range * 1.15 && reachable) hurtPlayer(e.def.dmg * (1 + G.lvl * .12), e.pos);
+        e.R.windup = false; e.R.bite = .3; e.cd = 1.5; sfxAt('bite', dist);
+        if (!P.dead && !safe && dist < range * 1.15 && reachable) hurtPlayer(e.def.dmg * dm, e.pos);
       }
     } else if (e.st === 'chase') {
-      if (dist > range * .9) { moving2 = enemyStep(e, dx, dz, e.def.speed * 1.05, dt); if (moving2) e.yaw = angLerp(e.yaw, e.myaw, Math.min(1, dt * 5)); }
-      else { if (dist > .5) e.yaw = angLerp(e.yaw, Math.atan2(dx, dz), Math.min(1, dt * 6)); if (e.cd <= 0 && reachable) { e.windup = .6; e.R.windup = true; } }
+      e.sp = (e.sp ?? 3) - dt;
+      const sp = e.def.special;
+      if (sp && e.sp <= 0 && reachable && (sp === 'slam' ? dist < 22 : sp === 'dash' ? dist > 8 && dist < 50 : dist < range * 1.8)) {
+        e.act = { k:sp, ph:0, t:sp === 'slam' ? 1.1 : sp === 'dash' ? .55 : .8, r:24 };
+        e.sp = sp === 'slam' ? 7 : sp === 'dash' ? 4.5 : 5.5;
+        if (sp === 'slam') e.act.ring = warnRing(24);
+      } else if (dist > range * .9) { moving2 = enemyStep(e, dx, dz, e.def.speed * 1.05 * nm.spd * ew, dt); if (moving2) e.yaw = angLerp(e.yaw, e.myaw, Math.min(1, dt * 5)); }
+      else { if (dist > .5) e.yaw = angLerp(e.yaw, Math.atan2(dx, dz), Math.min(1, dt * 6)); if (e.cd <= 0 && reachable) { e.windup = e.def.titan ? .7 : .6; e.R.windup = true; } }
     } else if (e.st === 'return') {
-      moving2 = enemyStep(e, e.def.lair[0] - e.pos.x, e.def.lair[1] - e.pos.z, e.def.speed * .8, dt);
+      moving2 = enemyStep(e, e.def.lair[0] - e.pos.x, e.def.lair[1] - e.pos.z, e.def.speed * .8 * ew, dt);
       if (moving2) e.yaw = angLerp(e.yaw, e.myaw, Math.min(1, dt * 4));
       e.hp = Math.min(e.max, e.hp + e.max * .05 * dt);
     } else {
       e.wt -= dt;
       if (e.wt <= 0) { e.wt = rand(3, 7); e.wander.set(e.def.lair[0] + rand(-30, 30), 0, e.def.lair[1] + rand(-30, 30)); }
       const wdx = e.wander.x - e.pos.x, wdz = e.wander.z - e.pos.z;
-      if (Math.hypot(wdx, wdz) > 2) { moving2 = enemyStep(e, wdx, wdz, e.def.speed * .35, dt); if (moving2) e.yaw = angLerp(e.yaw, e.myaw, Math.min(1, dt * 3)); else e.wt = 0; }
+      if (Math.hypot(wdx, wdz) > 2) { moving2 = enemyStep(e, wdx, wdz, e.def.speed * .35 * ew, dt); if (moving2) e.yaw = angLerp(e.yaw, e.myaw, Math.min(1, dt * 3)); else e.wt = 0; }
     }
+    if (e.def.titan && (e.st === 'chase' || dist < 70) && dist < tBest) { tBest = dist; tE = e; }
     const tg = Math.max(terrY(e.pos.x, e.pos.z), WY - e.R.height * .45);
     e.y += (tg - e.y) * Math.min(1, dt * 6);
     e.R.root.position.set(e.pos.x, e.y, e.pos.z); e.R.root.rotation.y = e.yaw;
     animDino(e.R, dt, moving2, e.st === 'chase' ? 1.1 : .6);
+    if (moving2 && e.R.s > 2) { const sg = Math.sign(Math.sin(e.R.phase)); if (sg !== e.ls) { e.ls = sg; sfxAt('stomp', dist, e.def.titan ? 1.5 : .8); } }
     const near = dist < 90;
     e.bar.visible = e.nm.visible = near;
     if (near) {
@@ -1799,6 +1963,9 @@ function update(dt, t) {
   }
 
   updFliers(dt, t, safe);
+  // titan health bar
+  if (tE) { $('tbar').classList.remove('hidden'); { const tn = 'TITANO · ' + tE.def.name; if ($('tname').textContent !== tn) $('tname').textContent = tn; } $('tbar').querySelector('i').style.width = (Math.max(0, tE.hp) / tE.max * 100) + '%'; } else $('tbar').classList.add('hidden');
+  updRings(dt);
 
   // ---------- builds ----------
   for (const b of builds) {
@@ -1866,7 +2033,7 @@ function update(dt, t) {
     p.legs[0].rotation.x = spd ? Math.sin(p.ph) * .7 : 0; p.legs[1].rotation.x = -p.legs[0].rotation.x;
     p.g.position.set(p.x, p.y, p.z); p.g.rotation.y = p.yaw;
   }
-  $('bTalk').classList.toggle('hidden', !nearPerson);
+  $('bTalk').classList.toggle('hidden', !nearPerson || !!buildMode);
 
   // ---------- visibility of cities ----------
   peopleT -= dt;
@@ -1888,7 +2055,8 @@ function update(dt, t) {
     else {
       ghost.position.set(pl.x, pl.base, pl.z); ghost.rotation.y = buildMode.rot * Math.PI / 2;
       const ok = pl.ok && afford(BUILDS[buildMode.t].cost);
-      ghost.userData.m.material = ok ? GHOSTOK : GHOSTNO;
+      ghost.userData.m.material = ok ? (GHOSTC || GHOSTOK) : GHOSTNO;
+      renderBar();
     }
   }
 
@@ -1898,9 +2066,8 @@ function update(dt, t) {
     locT = .5;
     let zn = null; for (const z of ZONES) if (Math.hypot(P.pos.x - z.x, P.pos.z - z.z) < z.r + 10) zn = z;
     const name = zn ? zn.name : (P.swim ? 'A nuoto' : BNAME[k0 >= 0 ? BI[k0] : 6]);
-    $('loc').textContent = name;
+    $('loc').textContent = name + (isNight ? ' · Notte' : '') + (WNAME[W.kind] ? ' · ' + WNAME[W.kind] : '');
     if (zn !== curZone) { if (zn && zn.theme) log(`Benvenuto a ${zn.name}!`); curZone = zn; }
-    snow.visible = k0 >= 0 && BI[k0] === SNOW;
     renderBossList();
     autosave -= .5; if (autosave <= 0) { autosave = 6; save(); }
     updHud();
@@ -1922,13 +2089,161 @@ function update(dt, t) {
   if (shake > 0) { shake -= dt; camera.position.x += rand(-.25, .25) * shake * 3; camera.position.y += rand(-.25, .25) * shake * 3; }
   camera.lookAt(tgt);
   setShadow(clamp(36 + S.s * 8, 36, 150));
-  sun.position.set(P.pos.x + 40, P.pos.y + 70, P.pos.z + 25); sun.target.position.copy(P.pos);
+  sun.position.set(P.pos.x + sunOff.x, P.pos.y + sunOff.y, P.pos.z + sunOff.z); sun.target.position.copy(P.pos);
+  updateSky(dt, t);
   if (snow.visible) {
     snow.position.set(camera.position.x, camera.position.y, camera.position.z);
     const a = snow.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * 5; if (y < -20) y += 40; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(t + i) * dt * .5); } a.needsUpdate = true;
   }
 }
 const shots = [];
+
+/* ================= rings (titan slam) ================= */
+const rings = [];
+function warnRing(r) { const m = new THREE.Mesh(new THREE.RingGeometry(r - 1.4, r, 48), new THREE.MeshBasicMaterial({ color:0xff2a2a, transparent:true, opacity:.4, depthWrite:false, side:THREE.DoubleSide, fog:false })); m.rotation.x = -Math.PI / 2; m.renderOrder = 2; scene.add(m); return m; }
+function shockwave(x, y, z, r) {
+  const m = new THREE.Mesh(new THREE.RingGeometry(.8, 1, 48), new THREE.MeshBasicMaterial({ color:0xffd21f, transparent:true, opacity:.9, depthWrite:false, side:THREE.DoubleSide, fog:false }));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, y + .3, z); m.renderOrder = 2; scene.add(m); rings.push({ m, t:0, r });
+  burst(new THREE.Vector3(x, y + 1, z), [0x8d939a, 0x6b4423, 0x9aa0a6], 24, .6, 12);
+}
+function updRings(dt) { for (let i = rings.length - 1; i >= 0; i--) { const g = rings[i]; g.t += dt / .5; g.m.scale.setScalar(Math.max(.01, g.t * g.r)); g.m.material.opacity = .9 * (1 - g.t); if (g.t >= 1) { scene.remove(g.m); rings.splice(i, 1); } } }
+
+/* ================= audio (all synthesized, no files) ================= */
+const AU = { ctx:null, mode:typeof G.audio === 'number' ? G.audio : 0 };
+function applyAudio() {
+  $('bAudio').textContent = AU.mode === 2 ? '✕' : '♪'; $('bAudio').style.opacity = AU.mode === 1 ? .6 : 1;
+  if (!AU.ctx) return; AU.sfx.gain.value = AU.mode < 2 ? 1 : 0; AU.mus.gain.value = AU.mode === 0 ? .55 : 0;
+}
+function audioInit() {
+  if (AU.ctx) { if (AU.ctx.state === 'suspended') AU.ctx.resume().catch(() => {}); return; }
+  try {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    const c = AU.ctx = new C();
+    AU.master = c.createGain(); AU.master.gain.value = .8; AU.master.connect(c.destination);
+    AU.sfx = c.createGain(); AU.sfx.connect(AU.master); AU.mus = c.createGain(); AU.mus.connect(AU.master);
+    const len = c.sampleRate * 3, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    AU.nb = buf;
+    const rs = c.createBufferSource(); rs.buffer = buf; rs.loop = true; const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1400;
+    AU.rainG = c.createGain(); AU.rainG.gain.value = 0; rs.connect(hp); hp.connect(AU.rainG); AU.rainG.connect(AU.sfx); rs.start();
+    AU.next = c.currentTime + .2; AU.step = 0; applyAudio(); setInterval(musicTick, 90);
+  } catch (e) { AU.ctx = null; }
+}
+function tone(f, dur, o = {}) {
+  const c = AU.ctx; if (!c) return;
+  const t = o.at || c.currentTime + (o.delay || 0), g = c.createGain(), os = c.createOscillator();
+  os.type = o.type || 'sine'; os.frequency.setValueAtTime(f, t);
+  if (o.slide) os.frequency.exponentialRampToValueAtTime(Math.max(20, f * o.slide), t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(o.vol || .2, t + (o.att || .01)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  os.connect(g); g.connect(o.dest || AU.sfx); os.start(t); os.stop(t + dur + .05);
+}
+function nz(dur, o = {}) {
+  const c = AU.ctx; if (!c) return;
+  const t = o.at || c.currentTime + (o.delay || 0), s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(), f0 = o.freq || 1000;
+  s.buffer = AU.nb; fl.type = o.type || 'bandpass'; fl.frequency.setValueAtTime(f0, t); fl.Q.value = o.q || 1;
+  if (o.slide) fl.frequency.exponentialRampToValueAtTime(Math.max(30, f0 * o.slide), t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(o.vol || .2, t + (o.att || .01)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  s.connect(fl); fl.connect(g); g.connect(o.dest || AU.sfx); s.start(t, Math.random() * Math.max(0, 2.9 - dur)); s.stop(t + dur + .05);
+}
+const SFX = {
+  bite:(v = 1) => { nz(.08, { vol:.25 * v, freq:2500, q:.8 }); tone(180, .08, { type:'square', vol:.07 * v, slide:.5 }); },
+  crunch:() => nz(.15, { vol:.3, freq:900, q:.7, slide:.4 }),
+  brk:() => { nz(.35, { vol:.35, freq:600, q:.5, slide:.3 }); tone(120, .2, { type:'triangle', vol:.2, slide:.5 }); },
+  coin:() => { tone(988, .1, { type:'square', vol:.1 }); tone(1319, .28, { type:'square', vol:.1, delay:.08 }); },
+  eat:() => { tone(300, .07, { type:'triangle', vol:.25, slide:.7 }); tone(240, .09, { type:'triangle', vol:.25, slide:.7, delay:.1 }); },
+  jump:() => tone(300, .18, { type:'square', vol:.07, slide:2.2 }),
+  hurt:() => { tone(220, .25, { type:'sawtooth', vol:.16, slide:.5 }); nz(.12, { vol:.2, freq:500 }); },
+  place:() => { tone(520, .06, { type:'triangle', vol:.25 }); tone(260, .1, { type:'triangle', vol:.2, delay:.05 }); },
+  level:() => [523, 659, 784, 1047].forEach((f, i) => tone(f, .25, { type:'square', vol:.09, delay:i * .09 })),
+  roar:(v = 1) => { nz(1.3, { vol:.5 * v, freq:420, q:2.5, slide:.5, att:.1 }); tone(110, 1.2, { type:'sawtooth', vol:.16 * v, slide:.6, att:.1 }); tone(165, 1, { type:'sawtooth', vol:.09 * v, slide:.55, att:.1 }); },
+  stomp:(v = 1) => { tone(70, .25, { vol:.45 * v, slide:.5 }); nz(.12, { vol:.12 * v, freq:200 }); },
+  boom:(v = 1) => { tone(50, .9, { vol:.8 * v, slide:.4 }); nz(.8, { vol:.6 * v, freq:300, slide:.3, type:'lowpass' }); },
+  splash:() => nz(.4, { vol:.25, freq:1500, q:.4, slide:.4 }),
+  screech:(v = 1) => tone(1400, .5, { type:'sawtooth', vol:.05 * v, slide:.6 }),
+  thunder:(v = 1) => nz(2.5, { vol:.7 * v, freq:180, type:'lowpass', slide:.4, att:.05 }),
+  lava:() => { nz(.6, { vol:.35, freq:3000, q:.3 }); tone(90, .5, { type:'sawtooth', vol:.2, slide:.5 }); },
+};
+const play = (k, ...a) => { if (AU.ctx && AU.mode < 2) try { SFX[k](...a); } catch (e) {} };
+const sfxAt = (k, dist, v = 1) => { const vol = clamp(1 - dist / 110, 0, 1) * v; if (vol > .05) play(k, Math.min(vol, 1.6)); };
+const mf = n => 440 * Math.pow(2, (n - 69) / 12);
+const PROG_D = [[60, 64, 67], [67, 71, 74], [69, 72, 76], [65, 69, 72]], PROG_N = [[57, 60, 64], [53, 57, 60], [60, 64, 67], [55, 59, 62]];
+const MEL_D = [0, -1, 1, 2, -1, 1, 3, -1, 2, -1, 1, 0, -1, 1, 2, -1], MEL_N = [0, -1, -1, 2, -1, -1, 1, -1, -1, -1, 3, -1, -1, 2, -1, -1];
+function musicTick() {
+  const c = AU.ctx; if (!c) return;
+  if (AU.mode !== 0 || !started || document.hidden) { AU.next = c.currentTime + .1; return; }
+  const night = isNight, spb = 60 / (night ? 80 : 108) / 2, M = AU.mus;
+  while (AU.next < c.currentTime + .3) {
+    const st = AU.step, ch = (night ? PROG_N : PROG_D)[(st >> 4) % 4], t = AU.next;
+    if (st % 8 === 0) tone(mf(ch[0] - 24), spb * 7, { at:t, vol:.2, dest:M, att:.02 });
+    if (night && st % 16 === 0) ch.forEach(n => tone(mf(n - 12), spb * 15, { at:t, vol:.045, type:'triangle', dest:M, att:.3 }));
+    const m = (night ? MEL_N : MEL_D)[st % 16];
+    if (m >= 0 && (night || st % 32 < 28)) tone(mf(m < 3 ? ch[m] + 12 : ch[0] + 24), spb * 1.8, { at:t, vol:night ? .06 : .08, type:night ? 'sine' : 'triangle', dest:M });
+    if (!night) { if (st % 2 === 0) nz(.04, { at:t, vol:.025, freq:8000, type:'highpass', dest:M }); if (st % 8 === 4) nz(.12, { at:t, vol:.05, freq:1800, dest:M }); if (st % 8 === 0) tone(110, .12, { at:t, vol:.1, slide:.4, dest:M }); }
+    AU.next += spb; AU.step = (st + 1) % 64;
+  }
+}
+$('bAudio').onclick = () => { AU.mode = (AU.mode + 1) % 3; G.audio = AU.mode; audioInit(); applyAudio(); log(['Audio: musica e suoni', 'Audio: solo suoni', 'Audio spento'][AU.mode]); save(); };
+document.addEventListener('pointerdown', () => { if (started) audioInit(); }, true);
+
+/* ================= day / night & weather ================= */
+const DAYLEN = 420;
+let dayT = typeof G.dayT === 'number' ? G.dayT : .08, isNight = false;
+const NIGHTM = { dmg:1.3, spd:1.15 }, DAYM = { dmg:1, spd:1 };
+const nightMul = () => isNight ? NIGHTM : DAYM;
+const C_DAY = new THREE.Color(0x9fd8ff), C_SET = new THREE.Color(0xff9a6a), C_NIGHT = new THREE.Color(0x0f1a33), C_RAIN = new THREE.Color(0x8592a0), C_STORM = new THREE.Color(0x3f4a55), C_SNOWS = new THREE.Color(0xdfe7ef), C_WHITE = new THREE.Color(0xffffff), C_SUN = new THREE.Color(0xfff4dd), C_SUNSET = new THREE.Color(0xffa060);
+const skyC = new THREE.Color(), sunOff = new THREE.Vector3(40, 70, 25);
+const W = { kind:'sereno', t:100, rain:0, storm:0, snow:0, flash:0, bolt:5 };
+const WNAME = { sereno:'', pioggia:'Pioggia', temporale:'Temporale', neve:'Neve' };
+const stars = (() => { const n = 700, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const u = Math.random(), a = Math.random() * 6.283, r = 240, sq = Math.sqrt(1 - u * u); p[i * 3] = Math.cos(a) * sq * r; p[i * 3 + 1] = u * r; p[i * 3 + 2] = Math.sin(a) * sq * r; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const m = new THREE.Points(g, new THREE.PointsMaterial({ color:0xffffff, size:1.6, sizeAttenuation:false, transparent:true, opacity:0, fog:false, depthWrite:false })); m.frustumCulled = false; scene.add(m); return m; })();
+const rain = (() => { const n = LOW ? 700 : 1500, p = new Float32Array(n * 6); for (let i = 0; i < n; i++) { const x = rand(-45, 45), y = rand(-25, 25), z = rand(-45, 45); p.set([x, y, z, x + .05, y - 1.1, z], i * 6); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const m = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color:0xb9d3f0, transparent:true, opacity:.5, fog:false })); m.frustumCulled = false; m.visible = false; scene.add(m); return m; })();
+let glowT = 0;
+const _wp = new THREE.Vector3();
+function updateSky(dt, t) {
+  dayT = (dayT + dt / DAYLEN) % 1; G.dayT = dayT;
+  const L = dayT < .66 ? clamp(Math.min(dayT / .07, (.66 - dayT) / .08), 0, 1) : 0;
+  const setF = Math.max(0, 1 - Math.abs(dayT - .63) / .06, 1 - dayT / .06, 1 - (1 - dayT) / .03);
+  const was = isNight; isNight = L < .25;
+  if (isNight !== was) log(isNight ? 'Scende la notte: i giganti sono più forti!' : 'Sorge il sole!');
+  W.t -= dt;
+  if (W.t <= 0) {
+    const r = Math.random(), k = r < .5 ? 'sereno' : r < .72 ? 'pioggia' : r < .86 ? 'temporale' : 'neve';
+    if (k !== W.kind) { W.kind = k; if (k !== 'sereno') log({ pioggia:'Inizia a piovere…', temporale:'Arriva un temporale!', neve:'Inizia a nevicare!' }[k]); else log('Torna il sereno.'); }
+    W.t = rand(80, 180);
+  }
+  const k0 = cellK(P.pos.x, P.pos.z), cold = k0 >= 0 && BI[k0] === SNOW;
+  const wantRain = (W.kind === 'pioggia' || W.kind === 'temporale') && !cold ? 1 : 0;
+  const wantSnow = W.kind === 'neve' ? 1 : cold ? (W.kind === 'sereno' ? .45 : 1) : 0;
+  const f = Math.min(1, dt * .4);
+  W.rain += (wantRain - W.rain) * f; W.snow += (wantSnow - W.snow) * f; W.storm += ((W.kind === 'temporale' ? 1 : 0) - W.storm) * f;
+  W.flash = Math.max(0, W.flash - dt * 5);
+  if (W.storm > .6) { W.bolt -= dt; if (W.bolt <= 0) { W.bolt = rand(4, 11); W.flash = 1; const d = rand(.3, 2); setTimeout(() => play('thunder', 1 - d / 3), d * 1000); } }
+  const over = Math.max(W.rain * .75, W.snow * .55);
+  skyC.copy(C_NIGHT).lerp(C_DAY, L).lerp(C_SET, setF * .6);
+  skyC.lerp(W.storm > .3 ? C_STORM : W.snow > W.rain ? C_SNOWS : C_RAIN, over * (.35 + .65 * L));
+  if (W.flash > 0) skyC.lerp(C_WHITE, W.flash * .6);
+  scene.background.copy(skyC); scene.fog.color.copy(skyC);
+  scene.fog.near = FOGNEAR * (1 - .45 * over); scene.fog.far = FOGFAR * (1 - .35 * over);
+  const dim = 1 - .35 * W.rain - .2 * W.storm;
+  sun.intensity = (.06 + .76 * L) * dim + W.flash * 1.4;
+  sun.color.copy(C_SUN).lerp(C_SUNSET, setF);
+  hemi.intensity = (.3 + .42 * L) * (1 - .12 * W.rain) + W.flash * 1.1;
+  const a = dayT < .66 ? dayT / .66 * Math.PI : (dayT - .66) / .34 * Math.PI;
+  sunOff.set(Math.cos(a) * 60, Math.max(.3, Math.sin(a)) * 75, 30);
+  stars.material.opacity = clamp((1 - L) * 1.2 - over, 0, 1); stars.position.copy(camera.position); stars.visible = stars.material.opacity > .02;
+  rain.visible = W.rain > .05;
+  if (rain.visible) { rain.material.opacity = .5 * W.rain; rain.position.set(camera.position.x, camera.position.y + 25 - ((t * 40) % 50), camera.position.z); }
+  snow.visible = W.snow > .05; snow.material.opacity = Math.min(1, W.snow * 1.2);
+  if (AU.rainG) AU.rainG.gain.value = W.rain * .2 + W.storm * .08;
+  const gl = .2 + .8 * (1 - L);
+  for (const g of glows) g.s.material.opacity = gl;
+  glowT -= dt;
+  if (glowT <= 0) {
+    glowT = .5;
+    const list = glows.map(g => { g.s.getWorldPosition(_wp); return { p:_wp.clone(), d:_wp.distanceTo(P.pos), c:g.color }; }).sort((x, y) => x.d - y.d);
+    plights.forEach((l, i) => { const g = list[i]; if (g && g.d < 60) { l.position.copy(g.p); l.color.set(g.c); l.userData.on = 1; } else l.userData.on = 0; });
+  }
+  for (const l of plights) l.intensity = l.userData.on ? (1 - L) * 1.6 : 0;
+}
 
 /* ================= sky decor ================= */
 const clouds = [];
@@ -1938,7 +2253,7 @@ for (let i = 0; i < (LOW ? 14 : 30); i++) {
 }
 const sea = new THREE.Mesh(new THREE.PlaneGeometry(5000, 5000), new THREE.MeshPhongMaterial({ color:0x2f8fd8, transparent:true, opacity:.78, shininess:90, specular:0x88bbff }));
 sea.rotation.x = -Math.PI / 2; sea.position.y = WY; sea.renderOrder = 1; scene.add(sea);
-const snow = (() => { const n = 1400, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = rand(-40, 40); p[i * 3 + 1] = rand(-20, 20); p[i * 3 + 2] = rand(-40, 40); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const s = new THREE.Points(g, new THREE.PointsMaterial({ color:0xffffff, size:.3 })); s.visible = false; s.frustumCulled = false; scene.add(s); return s; })();
+const snow = (() => { const n = 1400, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = rand(-40, 40); p[i * 3 + 1] = rand(-20, 20); p[i * 3 + 2] = rand(-40, 40); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const s = new THREE.Points(g, new THREE.PointsMaterial({ color:0xffffff, size:.3, transparent:true })); s.visible = false; s.frustumCulled = false; scene.add(s); return s; })();
 
 /* ================= loop ================= */
 const clock = new THREE.Clock();
@@ -1948,7 +2263,7 @@ function loop() {
   const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
   if (!ready) return;
   const portrait = TOUCH && started && innerHeight > innerWidth;
-  if (portrait !== rotShown) { rotShown = portrait; $('rotate').classList.toggle('hidden', !portrait); if (portrait) { for (const k in keys) keys[k] = false; biteHeld = false; } }
+  if (portrait !== rotShown) { rotShown = portrait; $('rotate').classList.toggle('hidden', !portrait); if (portrait) { for (const k in keys) keys[k] = false; HOLD.bite = HOLD.jump = false; } }
   if (started && !paused && !rotShown) {
     update(dt, t);
     miniT -= dt; if (miniT <= 0) { miniT = .12; drawMini(); }
@@ -1968,7 +2283,7 @@ loop();
   for (const b of G.builds || []) addBuild(b, true);
   for (let i = 0; i < G.stage; i++) buildStage(i, false);
   applyHideoutSG();
-  setPlayerDino(G.unlocked.includes(G.selected) ? G.selected : 'compy');
+  setPlayerDino(G.unlocked.includes(G.selected) && DINOS[G.selected] ? G.selected : 'compy'); applyAudio();
   if (G.pos && Math.abs(G.pos[0]) < HALF - 10 && Math.abs(G.pos[2]) < HALF - 10) { P.pos.set(G.pos[0], Math.max(G.pos[1], groundY(G.pos[0], G.pos[2])), G.pos[2]); }
   else P.pos.y = groundY(P.pos.x, P.pos.z);
   P.ry = P.pos.y;
@@ -1992,7 +2307,7 @@ function goLandscape() {
     if (rq && !document.fullscreenElement) { const p = rq.call(el, { navigationUI:'hide' }); if (p && p.then) p.then(lock, lock); else lock(); } else lock();
   } catch (e) {}
 }
-$('play').onclick = () => { goLandscape(); $('start').classList.add('hidden'); $('hud').classList.remove('hidden'); started = true; clock.getDelta(); camYaw = P.yaw + Math.PI; camera.position.set(P.pos.x, P.pos.y + 8, P.pos.z + 14); log(TOUCH ? 'Esplora, mangia per crescere e costruisci!' : 'Esplora, mangia per crescere e costruisci. Premi M per la mappa!'); };
+$('play').onclick = () => { goLandscape(); audioInit(); $('start').classList.add('hidden'); $('hud').classList.remove('hidden'); started = true; clock.getDelta(); camYaw = P.yaw + Math.PI; camera.position.set(P.pos.x, P.pos.y + 8, P.pos.z + 14); log(TOUCH ? 'Esplora, mangia per crescere e costruisci!' : 'Esplora, mangia per crescere e costruisci. Premi M per la mappa!'); };
 $('reset').onclick = () => {
   if ($('reset').dataset.sure !== '1') { $('reset').dataset.sure = '1'; $('reset').textContent = 'Tocca di nuovo per cancellare'; return; }
   try { localStorage.removeItem(KEY); localStorage.removeItem('brick-dino-island-v1'); } catch (e) {}
